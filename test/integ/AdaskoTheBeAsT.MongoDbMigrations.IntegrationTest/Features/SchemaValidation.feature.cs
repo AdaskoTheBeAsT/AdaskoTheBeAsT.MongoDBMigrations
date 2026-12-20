@@ -17,22 +17,22 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class SchemaValidationFeature : object, global::Xunit.IClassFixture<SchemaValidationFeature.FixtureData>, global::Xunit.IAsyncLifetime
+    public partial class SchemaValidationFeature : object, Xunit.IClassFixture<SchemaValidationFeature.FixtureData>, Xunit.IAsyncLifetime
     {
         
         private global::Reqnroll.ITestRunner testRunner;
+        
+        private Xunit.ITestOutputHelper _testOutputHelper;
         
         private static string[] featureTags = ((string[])(null));
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en"), "Features", "Schema Validation", "    As a developer\r\n    I want to validate database schema during migration\r\n    " +
                 "So that I can catch inconsistencies early", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
-        private global::Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
-        
 #line 1 "SchemaValidation.feature"
 #line hidden
         
-        public SchemaValidationFeature(SchemaValidationFeature.FixtureData fixtureData, global::Xunit.Abstractions.ITestOutputHelper testOutputHelper)
+        public SchemaValidationFeature(SchemaValidationFeature.FixtureData fixtureData, Xunit.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
         }
@@ -91,7 +91,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
         public void ScenarioInitialize(global::Reqnroll.ScenarioInfo scenarioInfo, global::Reqnroll.RuleInfo ruleInfo)
         {
             testRunner.OnScenarioInitialize(scenarioInfo, ruleInfo);
-            testRunner.ScenarioContext.ScenarioContainer.RegisterInstanceAs<global::Xunit.Abstractions.ITestOutputHelper>(_testOutputHelper);
+            testRunner.ScenarioContext.ScenarioContainer.RegisterInstanceAs<Xunit.ITestOutputHelper>(_testOutputHelper);
         }
         
         public async global::System.Threading.Tasks.Task ScenarioStartAsync()
@@ -118,7 +118,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/SchemaValidation.feature.ndjson", 4);
         }
         
-        async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.InitializeAsync()
+        async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
         {
             try
             {
@@ -128,7 +128,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             {
                 try
                 {
-                    ((global::Xunit.IAsyncLifetime)(this)).DisposeAsync();
+                    ((Xunit.IAsyncLifetime)(this)).DisposeAsync();
                 }
                 catch (System.Exception e2)
                 {
@@ -138,12 +138,12 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             }
         }
         
-        async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.DisposeAsync()
+        async System.Threading.Tasks.ValueTask System.IAsyncDisposable.DisposeAsync()
         {
             await this.TestTearDownAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Schema validation fails for inconsistent documents")]
+        [global::Xunit.FactAttribute(DisplayName="Schema validation fails for inconsistent documents")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Schema Validation")]
         [global::Xunit.TraitAttribute("Description", "Schema validation fails for inconsistent documents")]
         public async global::System.Threading.Tasks.Task SchemaValidationFailsForInconsistentDocuments()
@@ -189,7 +189,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Schema validation passes for consistent documents")]
+        [global::Xunit.FactAttribute(DisplayName="Schema validation passes for consistent documents")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Schema Validation")]
         [global::Xunit.TraitAttribute("Description", "Schema validation passes for consistent documents")]
         public async global::System.Threading.Tasks.Task SchemaValidationPassesForConsistentDocuments()
@@ -240,15 +240,15 @@ await this.FeatureBackgroundAsync();
         
         [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
         [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-        public class FixtureData : object, global::Xunit.IAsyncLifetime
+        public class FixtureData : object, Xunit.IAsyncLifetime
         {
             
-            async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.InitializeAsync()
+            async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
             {
                 await SchemaValidationFeature.FeatureSetupAsync();
             }
             
-            async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.DisposeAsync()
+            async System.Threading.Tasks.ValueTask System.IAsyncDisposable.DisposeAsync()
             {
                 await SchemaValidationFeature.FeatureTearDownAsync();
             }

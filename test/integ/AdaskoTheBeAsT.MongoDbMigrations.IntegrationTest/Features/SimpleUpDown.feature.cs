@@ -17,22 +17,22 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class SimpleUpDownMigrationFeature : object, global::Xunit.IClassFixture<SimpleUpDownMigrationFeature.FixtureData>, global::Xunit.IAsyncLifetime
+    public partial class SimpleUpDownMigrationFeature : object, Xunit.IClassFixture<SimpleUpDownMigrationFeature.FixtureData>, Xunit.IAsyncLifetime
     {
         
         private global::Reqnroll.ITestRunner testRunner;
+        
+        private Xunit.ITestOutputHelper _testOutputHelper;
         
         private static string[] featureTags = ((string[])(null));
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en"), "Features", "Simple Up Down Migration", "    As a developer\r\n    I want to run migrations up and down\r\n    So that I can m" +
                 "anage database versions", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
-        private global::Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
-        
 #line 1 "SimpleUpDown.feature"
 #line hidden
         
-        public SimpleUpDownMigrationFeature(SimpleUpDownMigrationFeature.FixtureData fixtureData, global::Xunit.Abstractions.ITestOutputHelper testOutputHelper)
+        public SimpleUpDownMigrationFeature(SimpleUpDownMigrationFeature.FixtureData fixtureData, Xunit.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
         }
@@ -91,7 +91,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
         public void ScenarioInitialize(global::Reqnroll.ScenarioInfo scenarioInfo, global::Reqnroll.RuleInfo ruleInfo)
         {
             testRunner.OnScenarioInitialize(scenarioInfo, ruleInfo);
-            testRunner.ScenarioContext.ScenarioContainer.RegisterInstanceAs<global::Xunit.Abstractions.ITestOutputHelper>(_testOutputHelper);
+            testRunner.ScenarioContext.ScenarioContainer.RegisterInstanceAs<Xunit.ITestOutputHelper>(_testOutputHelper);
         }
         
         public async global::System.Threading.Tasks.Task ScenarioStartAsync()
@@ -130,7 +130,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/SimpleUpDown.feature.ndjson", 7);
         }
         
-        async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.InitializeAsync()
+        async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
         {
             try
             {
@@ -140,7 +140,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             {
                 try
                 {
-                    ((global::Xunit.IAsyncLifetime)(this)).DisposeAsync();
+                    ((Xunit.IAsyncLifetime)(this)).DisposeAsync();
                 }
                 catch (System.Exception e2)
                 {
@@ -150,12 +150,12 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             }
         }
         
-        async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.DisposeAsync()
+        async System.Threading.Tasks.ValueTask System.IAsyncDisposable.DisposeAsync()
         {
             await this.TestTearDownAsync();
         }
         
-        [global::Xunit.SkippableTheoryAttribute(DisplayName="Migrate database to specific versions")]
+        [global::Xunit.TheoryAttribute(DisplayName="Migrate database to specific versions")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Simple Up Down Migration")]
         [global::Xunit.TraitAttribute("Description", "Migrate database to specific versions")]
         [global::Xunit.InlineDataAttribute("1.0.0", "0", new string[0])]
@@ -198,7 +198,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableTheoryAttribute(DisplayName="Migrate with progress handling")]
+        [global::Xunit.TheoryAttribute(DisplayName="Migrate with progress handling")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Simple Up Down Migration")]
         [global::Xunit.TraitAttribute("Description", "Migrate with progress handling")]
         [global::Xunit.InlineDataAttribute("1.0.0", "2", new string[0])]
@@ -241,7 +241,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Migration not found throws exception")]
+        [global::Xunit.FactAttribute(DisplayName="Migration not found throws exception")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Simple Up Down Migration")]
         [global::Xunit.TraitAttribute("Description", "Migration not found throws exception")]
         public async global::System.Threading.Tasks.Task MigrationNotFoundThrowsException()
@@ -277,15 +277,15 @@ await this.FeatureBackgroundAsync();
         
         [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
         [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-        public class FixtureData : object, global::Xunit.IAsyncLifetime
+        public class FixtureData : object, Xunit.IAsyncLifetime
         {
             
-            async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.InitializeAsync()
+            async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
             {
                 await SimpleUpDownMigrationFeature.FeatureSetupAsync();
             }
             
-            async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.DisposeAsync()
+            async System.Threading.Tasks.ValueTask System.IAsyncDisposable.DisposeAsync()
             {
                 await SimpleUpDownMigrationFeature.FeatureTearDownAsync();
             }

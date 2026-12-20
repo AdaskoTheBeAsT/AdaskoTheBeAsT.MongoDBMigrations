@@ -19,4 +19,4 @@ public enum MongoEmulation
     /// AWS DocumentDB emulation.
     /// </summary>
     AwsDocument,
-}
+}

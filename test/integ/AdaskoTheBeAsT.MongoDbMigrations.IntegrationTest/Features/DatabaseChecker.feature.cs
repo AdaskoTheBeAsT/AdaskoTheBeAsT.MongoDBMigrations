@@ -17,22 +17,22 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class DatabaseStateCheckerFeature : object, global::Xunit.IClassFixture<DatabaseStateCheckerFeature.FixtureData>, global::Xunit.IAsyncLifetime
+    public partial class DatabaseStateCheckerFeature : object, Xunit.IClassFixture<DatabaseStateCheckerFeature.FixtureData>, Xunit.IAsyncLifetime
     {
         
         private global::Reqnroll.ITestRunner testRunner;
+        
+        private Xunit.ITestOutputHelper _testOutputHelper;
         
         private static string[] featureTags = ((string[])(null));
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en"), "Features", "Database State Checker", "    As a developer\r\n    I want to check if my database is outdated\r\n    So that I" +
                 " know when migrations need to run", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
-        private global::Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
-        
 #line 1 "DatabaseChecker.feature"
 #line hidden
         
-        public DatabaseStateCheckerFeature(DatabaseStateCheckerFeature.FixtureData fixtureData, global::Xunit.Abstractions.ITestOutputHelper testOutputHelper)
+        public DatabaseStateCheckerFeature(DatabaseStateCheckerFeature.FixtureData fixtureData, Xunit.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
         }
@@ -91,7 +91,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
         public void ScenarioInitialize(global::Reqnroll.ScenarioInfo scenarioInfo, global::Reqnroll.RuleInfo ruleInfo)
         {
             testRunner.OnScenarioInitialize(scenarioInfo, ruleInfo);
-            testRunner.ScenarioContext.ScenarioContainer.RegisterInstanceAs<global::Xunit.Abstractions.ITestOutputHelper>(_testOutputHelper);
+            testRunner.ScenarioContext.ScenarioContainer.RegisterInstanceAs<Xunit.ITestOutputHelper>(_testOutputHelper);
         }
         
         public async global::System.Threading.Tasks.Task ScenarioStartAsync()
@@ -130,7 +130,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/DatabaseChecker.feature.ndjson", 5);
         }
         
-        async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.InitializeAsync()
+        async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
         {
             try
             {
@@ -140,7 +140,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             {
                 try
                 {
-                    ((global::Xunit.IAsyncLifetime)(this)).DisposeAsync();
+                    ((Xunit.IAsyncLifetime)(this)).DisposeAsync();
                 }
                 catch (System.Exception e2)
                 {
@@ -150,12 +150,12 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             }
         }
         
-        async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.DisposeAsync()
+        async System.Threading.Tasks.ValueTask System.IAsyncDisposable.DisposeAsync()
         {
             await this.TestTearDownAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Database without migrations is outdated")]
+        [global::Xunit.FactAttribute(DisplayName="Database without migrations is outdated")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Database State Checker")]
         [global::Xunit.TraitAttribute("Description", "Database without migrations is outdated")]
         public async global::System.Threading.Tasks.Task DatabaseWithoutMigrationsIsOutdated()
@@ -189,7 +189,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Database after migrations is not outdated")]
+        [global::Xunit.FactAttribute(DisplayName="Database after migrations is not outdated")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Database State Checker")]
         [global::Xunit.TraitAttribute("Description", "Database after migrations is not outdated")]
         public async global::System.Threading.Tasks.Task DatabaseAfterMigrationsIsNotOutdated()
@@ -226,7 +226,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Throw exception when database is outdated")]
+        [global::Xunit.FactAttribute(DisplayName="Throw exception when database is outdated")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Database State Checker")]
         [global::Xunit.TraitAttribute("Description", "Throw exception when database is outdated")]
         public async global::System.Threading.Tasks.Task ThrowExceptionWhenDatabaseIsOutdated()
@@ -262,15 +262,15 @@ await this.FeatureBackgroundAsync();
         
         [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
         [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-        public class FixtureData : object, global::Xunit.IAsyncLifetime
+        public class FixtureData : object, Xunit.IAsyncLifetime
         {
             
-            async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.InitializeAsync()
+            async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
             {
                 await DatabaseStateCheckerFeature.FeatureSetupAsync();
             }
             
-            async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.DisposeAsync()
+            async System.Threading.Tasks.ValueTask System.IAsyncDisposable.DisposeAsync()
             {
                 await DatabaseStateCheckerFeature.FeatureTearDownAsync();
             }
