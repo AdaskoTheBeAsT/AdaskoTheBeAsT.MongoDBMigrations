@@ -169,6 +169,6 @@ public class MigrationSteps(ScenarioContext scenarioContext)
             .FirstOrDefaultAsync();
 
         doc.Should().NotBeNull();
-        doc!.Contains(fieldName).Should().BeTrue();
+        doc.Contains(fieldName).Should().BeTrue();
     }
 }

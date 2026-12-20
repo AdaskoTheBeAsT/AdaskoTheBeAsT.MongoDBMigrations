@@ -62,6 +62,8 @@ public sealed class MigrationDescriptor
     /// <returns>A new migration instance.</returns>
     public IMigration CreateInstance()
     {
-        return (IMigration)Activator.CreateInstance(MigrationType)!;
+        var instance = Activator.CreateInstance(MigrationType)
+            ?? throw new InvalidOperationException($"Failed to create an instance of '{MigrationType.FullName}'.");
+        return (IMigration)instance;
     }
 }

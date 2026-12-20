@@ -33,7 +33,7 @@ public class MigrationSourceGenerator : IIncrementalGenerator
 
         context.RegisterSourceOutput(
             compilationAndMigrations,
-            static (spc, source) => Execute(source.Right!, spc));
+            static (spc, source) => Execute(source.Right, spc));
     }
 
     private static bool IsMigrationCandidate(SyntaxNode node)
