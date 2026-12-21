@@ -7,41 +7,29 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.Core;
 /// <summary>
 /// MongoDB migration session with transaction support.
 /// </summary>
-public sealed class MongoMigrationSession : IMigrationSession
+/// <param name="client">MongoDB client.</param>
+public sealed class MongoMigrationSession(IMongoClient client) : IMigrationSession
 {
-    private readonly IMongoClient _client;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="MongoMigrationSession"/> class.
-    /// </summary>
-    /// <param name="client">MongoDB client.</param>
-    public MongoMigrationSession(IMongoClient client)
-    {
-        _client = client;
-    }
-
     /// <inheritdoc/>
-    public IMigrationTransaction BeginTransaction() => new MongoMigrationTransaction(_client.StartSession());
+    public IMigrationTransaction BeginTransaction() => new MongoMigrationTransaction(client.StartSession());
 
     private sealed class MongoMigrationTransaction : IMigrationTransaction
     {
-        private readonly IClientSessionHandle _session;
-
         public MongoMigrationTransaction(IClientSessionHandle session)
         {
-            _session = session;
-            _session.StartTransaction();
+            Session = session;
+            session.StartTransaction();
         }
 
         /// <inheritdoc/>
-        public IClientSessionHandle? Session => _session;
+        public IClientSessionHandle? Session { get; }
 
         /// <inheritdoc/>
 #pragma warning disable IDISP007
-        public void Dispose() => _session.Dispose();
+        public void Dispose() => Session?.Dispose();
 #pragma warning restore IDISP007
 
         /// <inheritdoc/>
-        public void Commit(CancellationToken cancellationToken = default) => _session.CommitTransaction(cancellationToken);
+        public void Commit(CancellationToken cancellationToken = default) => Session?.CommitTransaction(cancellationToken);
     }
 }

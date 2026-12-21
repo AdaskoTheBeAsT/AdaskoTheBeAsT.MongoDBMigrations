@@ -18,32 +18,32 @@ public static class DbHelper
             var desc = RuntimeInformation.FrameworkDescription;
 
             // Extract short version identifier
-            if (desc.Contains("NET 10"))
+            if (ContainsOrdinal(desc, "NET 10"))
             {
                 return "n10";
             }
 
-            if (desc.Contains("NET 9"))
+            if (ContainsOrdinal(desc, "NET 9"))
             {
                 return "n9";
             }
 
-            if (desc.Contains("NET 8"))
+            if (ContainsOrdinal(desc, "NET 8"))
             {
                 return "n8";
             }
 
-            if (desc.Contains(".NET Framework 4.8.1"))
+            if (ContainsOrdinal(desc, ".NET Framework 4.8.1"))
             {
                 return "f481";
             }
 
-            if (desc.Contains(".NET Framework 4.8"))
+            if (ContainsOrdinal(desc, ".NET Framework 4.8"))
             {
                 return "f48";
             }
 
-            if (desc.Contains(".NET Framework 4.7.2"))
+            if (ContainsOrdinal(desc, ".NET Framework 4.7.2"))
             {
                 return "f472";
             }
@@ -78,8 +78,21 @@ public static class DbHelper
     /// </summary>
     /// <param name="client">The MongoDB client.</param>
     /// <param name="databaseName">Database to drop.</param>
-    public static Task DropDatabaseAsync(IMongoClient client, string databaseName)
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public static Task DropDatabaseAsync(
+        IMongoClient client,
+        string databaseName,
+        CancellationToken cancellationToken = default)
     {
-        return client.DropDatabaseAsync(databaseName);
+        return client.DropDatabaseAsync(databaseName, cancellationToken);
+    }
+
+    private static bool ContainsOrdinal(string value, string substring)
+    {
+#if NET8_0_OR_GREATER
+        return value.Contains(substring, StringComparison.Ordinal);
+#else
+        return value.IndexOf(substring, StringComparison.Ordinal) >= 0;
+#endif
     }
 }

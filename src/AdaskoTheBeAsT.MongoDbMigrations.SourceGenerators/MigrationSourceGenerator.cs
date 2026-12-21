@@ -78,31 +78,21 @@ public class MigrationSourceGenerator : IIncrementalGenerator
             classSymbol.ToDisplayString(),
             versionInfo.Value,
             nameInfo,
-            upCollections.ToList(),
-            downCollections.ToList());
+            [.. upCollections],
+            [.. downCollections]);
     }
 
     private static bool ImplementsIMigration(INamedTypeSymbol classSymbol)
     {
-        if (classSymbol.AllInterfaces.Any(item => string.Equals(item.ToDisplayString(), IMigrationFullName, StringComparison.Ordinal)))
-        {
-            return true;
-        }
-
-        return false;
+        return classSymbol.AllInterfaces.Any(item => string.Equals(item.ToDisplayString(), IMigrationFullName, StringComparison.Ordinal));
     }
 
     private static bool HasIgnoreMigrationAttribute(INamedTypeSymbol classSymbol)
     {
-        if (classSymbol.GetAttributes().Any(item => string.Equals(
-                item.AttributeClass?.ToDisplayString(),
-                IgnoreMigrationAttributeName,
-                StringComparison.Ordinal)))
-        {
-            return true;
-        }
-
-        return false;
+        return classSymbol.GetAttributes().Any(item => string.Equals(
+            item.AttributeClass?.ToDisplayString(),
+            IgnoreMigrationAttributeName,
+            StringComparison.Ordinal));
     }
 
     private static VersionInfo? ExtractVersionInfo(INamedTypeSymbol classSymbol)
@@ -349,7 +339,7 @@ public class MigrationSourceGenerator : IIncrementalGenerator
 
         var duplicates = validMigrations
             .GroupBy(m => m.Version)
-            .Where(g => g.Count() > 1)
+            .Where(g => g.Skip(1).Any())
             .ToList();
 
         foreach (var duplicate in duplicates)
@@ -397,12 +387,18 @@ public class MigrationSourceGenerator : IIncrementalGenerator
             var downCollections = FormatStringArray(m.DownCollections);
             var comma = i < migrations.Count - 1 ? "," : string.Empty;
 
-            sb.AppendLine($"        new MigrationDescriptor(");
-            sb.AppendLine($"            typeof({m.FullTypeName}),");
-            sb.AppendLine($"            new AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version({m.Version.Major}, {m.Version.Minor}, {m.Version.Revision}),");
-            sb.AppendLine($"            \"{EscapeString(m.Name)}\",");
-            sb.AppendLine($"            {upCollections},");
-            sb.AppendLine($"            {downCollections}){comma}");
+            sb.AppendLine("        new MigrationDescriptor(");
+            sb.Append("            typeof(").Append(m.FullTypeName).AppendLine("),");
+            sb.Append("            new AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version(")
+                .Append(m.Version.Major.ToString(CultureInfo.InvariantCulture))
+                .Append(", ")
+                .Append(m.Version.Minor.ToString(CultureInfo.InvariantCulture))
+                .Append(", ")
+                .Append(m.Version.Revision.ToString(CultureInfo.InvariantCulture))
+                .AppendLine("),");
+            sb.Append("            \"").Append(EscapeString(m.Name)).AppendLine("\",");
+            sb.Append("            ").Append(upCollections).AppendLine(",");
+            sb.Append("            ").Append(downCollections).Append(')').AppendLine(comma);
         }
 
         sb.AppendLine("    };");

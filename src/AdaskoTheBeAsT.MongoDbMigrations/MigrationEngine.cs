@@ -25,9 +25,9 @@ public sealed class MigrationEngine
         IMigrationRunner,
         IDisposable
 {
-    private readonly IList<Action<InterimMigrationResult>> _progressHandlers = new List<Action<InterimMigrationResult>>();
-    private readonly IList<Action<IMigration>> _beforeMigrationHandlers = new List<Action<IMigration>>();
-    private readonly IList<Action<IMigration, bool>> _afterMigrationHandlers = new List<Action<IMigration, bool>>();
+    private readonly List<Action<InterimMigrationResult>> _progressHandlers = [];
+    private readonly List<Action<IMigration>> _beforeMigrationHandlers = [];
+    private readonly List<Action<IMigration, bool>> _afterMigrationHandlers = [];
 
     private readonly IMongoClient _mongoClient;
     private readonly IMongoDatabase _database;
@@ -44,7 +44,7 @@ public sealed class MigrationEngine
 
     static MigrationEngine()
     {
-        BsonSerializer.RegisterSerializer(typeof(Version), new VersionSerializer());
+        BsonSerializer.RegisterSerializer(new VersionSerializer());
     }
 
     /// <summary>
@@ -84,10 +84,14 @@ public sealed class MigrationEngine
     /// <inheritdoc/>
     public ISchemeValidation UseAssembly(Assembly assembly)
     {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(assembly);
+#else
         if (assembly == null)
         {
             throw new ArgumentNullException(nameof(assembly));
         }
+#endif
 
         _locator.SetAssembly(assembly);
         return this;
@@ -96,10 +100,14 @@ public sealed class MigrationEngine
     /// <inheritdoc/>
     public ISchemeValidation UseAssemblyOfType(Type type)
     {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(type);
+#else
         if (type == null)
         {
             throw new ArgumentNullException(nameof(type));
         }
+#endif
 
         _locator.LookInAssemblyOfType(type);
         return this;
@@ -124,10 +132,14 @@ public sealed class MigrationEngine
     /// <inheritdoc/>
     public IMigrationRunner UseProgressHandler(Action<InterimMigrationResult> action)
     {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(action);
+#else
         if (action == null)
         {
             throw new ArgumentNullException(nameof(action));
         }
+#endif
 
         _progressHandlers.Add(action);
         return this;
@@ -167,10 +179,14 @@ public sealed class MigrationEngine
     /// <inheritdoc/>
     public IMigrationRunner UseBeforeMigration(Action<IMigration> action)
     {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(action);
+#else
         if (action == null)
         {
             throw new ArgumentNullException(nameof(action));
         }
+#endif
 
         _beforeMigrationHandlers.Add(action);
         return this;
@@ -179,10 +195,14 @@ public sealed class MigrationEngine
     /// <inheritdoc/>
     public IMigrationRunner UseAfterMigration(Action<IMigration, bool> action)
     {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(action);
+#else
         if (action == null)
         {
             throw new ArgumentNullException(nameof(action));
         }
+#endif
 
         _afterMigrationHandlers.Add(action);
         return this;
@@ -261,7 +281,11 @@ public sealed class MigrationEngine
 
         var result = new MigrationResult
         {
+#if NET8_0_OR_GREATER
+            ServerAddress = string.Join(',', _database.Client.Settings.Servers),
+#else
             ServerAddress = string.Join(",", _database.Client.Settings.Servers),
+#endif
             DatabaseName = _database.DatabaseNamespace.DatabaseName,
             Success = true,
             IsDryRun = _dryRun,

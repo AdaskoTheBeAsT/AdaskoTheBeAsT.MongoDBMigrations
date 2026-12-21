@@ -35,8 +35,8 @@ public class MigrationInfoTests
             "TestApp.Migration",
             version,
             "Migration",
-            new List<string>(),
-            new List<string>());
+            [],
+            []);
 
         migrationInfo.UpCollections.Should().BeEmpty();
         migrationInfo.DownCollections.Should().BeEmpty();

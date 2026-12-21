@@ -11,7 +11,7 @@ public class DatabaseCheckerSteps(ScenarioContext scenarioContext)
 
     private string DatabaseName => scenarioContext.Get<string>(nameof(DatabaseName));
 
-    [When(@"I check if the database is outdated")]
+    [When("I check if the database is outdated")]
     public void WhenICheckIfTheDatabaseIsOutdated()
     {
         var result = MongoDatabaseStateChecker.IsDatabaseOutdated(
@@ -22,7 +22,7 @@ public class DatabaseCheckerSteps(ScenarioContext scenarioContext)
         scenarioContext.Set(result, "IsDatabaseOutdated");
     }
 
-    [When(@"I call ThrowIfDatabaseOutdated")]
+    [When("I call ThrowIfDatabaseOutdated")]
     public void WhenICallThrowIfDatabaseOutdated()
     {
         Exception? caughtException = null;
@@ -45,24 +45,30 @@ public class DatabaseCheckerSteps(ScenarioContext scenarioContext)
         }
     }
 
-    [Then(@"the result should indicate database is outdated")]
+    [Then("the result should indicate database is outdated")]
     public void ThenTheResultShouldIndicateDatabaseIsOutdated()
     {
         var result = scenarioContext.Get<bool>("IsDatabaseOutdated");
         result.Should().BeTrue();
     }
 
-    [Then(@"the result should indicate database is not outdated")]
+    [Then("the result should indicate database is not outdated")]
     public void ThenTheResultShouldIndicateDatabaseIsNotOutdated()
     {
         var result = scenarioContext.Get<bool>("IsDatabaseOutdated");
         result.Should().BeFalse();
     }
 
-    [Then(@"a DatabaseOutdatedException should be thrown")]
+    [Then("a DatabaseOutdatedException should be thrown")]
     public void ThenADatabaseOutdatedExceptionShouldBeThrown()
     {
         var exception = scenarioContext.Get<Exception>("CaughtException");
         exception.Should().BeOfType<DatabaseOutdatedException>();
+    }
+
+    [Then("no exception should be thrown")]
+    public void ThenNoExceptionShouldBeThrown()
+    {
+        scenarioContext.Should().NotContainKey("CaughtException");
     }
 }

@@ -27,6 +27,10 @@ public static class MongoSchemeValidator
         IMongoDatabase database,
         CancellationToken cancellationToken = default)
     {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(collectionNames);
+        ArgumentNullException.ThrowIfNull(database);
+#else
         if (collectionNames == null)
         {
             throw new ArgumentNullException(nameof(collectionNames));
@@ -36,6 +40,7 @@ public static class MongoSchemeValidator
         {
             throw new ArgumentNullException(nameof(database));
         }
+#endif
 
         return CheckAsync(database, collectionNames, cancellationToken);
     }

@@ -35,7 +35,7 @@ public class MigrationResultTests
 
         result.InterimSteps.Add(step);
 
-        result.InterimSteps.Should().HaveCount(1);
+        result.InterimSteps.Should().ContainSingle();
         result.InterimSteps[0].MigrationName.Should().Be("Test Migration");
     }
 

@@ -8,7 +8,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Migrations;
 
 public class SecondMigration : IMigration
 {
-    public Version Version => new Version(1, 1, 0);
+    public Version Version => new(1, 1, 0);
 
     public string Name => "Convert age to string";
 

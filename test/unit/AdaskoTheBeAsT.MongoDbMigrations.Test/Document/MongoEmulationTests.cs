@@ -30,6 +30,10 @@ public class MongoEmulationTests
     [InlineData(MongoEmulation.AwsDocument)]
     public void MongoEmulation_AllValues_ShouldBeDefined(MongoEmulation emulation)
     {
+#if NET8_0_OR_GREATER
+        System.Enum.IsDefined(emulation).Should().BeTrue();
+#else
         System.Enum.IsDefined(typeof(MongoEmulation), emulation).Should().BeTrue();
+#endif
     }
 }

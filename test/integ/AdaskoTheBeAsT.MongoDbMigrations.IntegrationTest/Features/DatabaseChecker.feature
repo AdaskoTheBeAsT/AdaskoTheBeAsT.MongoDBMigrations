@@ -22,3 +22,8 @@ Scenario: Database after migrations is not outdated
 Scenario: Throw exception when database is outdated
     When I call ThrowIfDatabaseOutdated
     Then a DatabaseOutdatedException should be thrown
+
+Scenario: Do not throw exception when database is up to date
+    Given the database is at version "1.1.0"
+    When I call ThrowIfDatabaseOutdated
+    Then no exception should be thrown

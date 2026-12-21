@@ -14,11 +14,13 @@ internal sealed class SshConfig
     /// <param name="forwardedPortLocal">Forwarded port.</param>
     /// <param name="boundPort">Bound port.</param>
     /// <param name="boundHost">Bound host.</param>
+#pragma warning disable IDE0290 // Explicit constructor required so CA2000 and IDISP001 track disposable ownership transfer
     public SshConfig(
         SshClient sshClient,
         ForwardedPortLocal forwardedPortLocal,
         uint boundPort,
         string boundHost)
+#pragma warning restore IDE0290
     {
         SshClient = sshClient;
         ForwardedPortLocal = forwardedPortLocal;

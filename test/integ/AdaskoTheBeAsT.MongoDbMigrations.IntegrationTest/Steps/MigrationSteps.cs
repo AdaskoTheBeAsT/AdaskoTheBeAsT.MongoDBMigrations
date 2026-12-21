@@ -6,6 +6,7 @@ using AwesomeAssertions;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Reqnroll;
+using Xunit;
 using Version = AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version;
 
 namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Steps;
@@ -35,18 +36,18 @@ public class MigrationSteps(ScenarioContext scenarioContext)
     {
         if (scenarioContext.TryGetValue<string>(nameof(DatabaseName), out var dbName) && !string.IsNullOrEmpty(dbName))
         {
-            await DbHelper.DropDatabaseAsync(_client, dbName);
+            await DbHelper.DropDatabaseAsync(_client, dbName, TestContext.Current.CancellationToken);
         }
     }
 
-    [Given(@"a MongoDB database with clients collection")]
+    [Given("a MongoDB database with clients collection")]
     public Task GivenAMongoDbDatabaseWithClientsCollectionAsync()
     {
         var db = DbHelper.GetDatabase(_client, DatabaseName);
-        return db.CreateCollectionAsync("clients");
+        return db.CreateCollectionAsync("clients", cancellationToken: TestContext.Current.CancellationToken);
     }
 
-    [Given(@"the collection has the following documents")]
+    [Given("the collection has the following documents")]
     public async Task GivenTheCollectionHasTheFollowingDocumentsAsync(DataTable table)
     {
         var db = DbHelper.GetDatabase(_client, DatabaseName);
@@ -59,7 +60,7 @@ public class MigrationSteps(ScenarioContext scenarioContext)
                 { "name", row["name"] },
                 { "age", int.Parse(row["age"], CultureInfo.InvariantCulture) },
             };
-            await collection.InsertOneAsync(doc);
+            await collection.InsertOneAsync(doc, cancellationToken: TestContext.Current.CancellationToken);
         }
     }
 
@@ -69,8 +70,8 @@ public class MigrationSteps(ScenarioContext scenarioContext)
         using var engine = new MigrationEngineBuilder().UseDatabase(_connectionString, DatabaseName);
         await engine
             .UseAssembly(Assembly.GetExecutingAssembly())
-            .UseSchemeValidation(false)
-            .RunAsync(new Version(version));
+            .UseSchemeValidation(enabled: false)
+            .RunAsync(new Version(version), TestContext.Current.CancellationToken);
     }
 
     [When(@"I run migration to version ""(.*)""")]
@@ -83,8 +84,8 @@ public class MigrationSteps(ScenarioContext scenarioContext)
             using var engine = new MigrationEngineBuilder().UseDatabase(_connectionString, DatabaseName);
             var result = await engine
                 .UseAssembly(Assembly.GetExecutingAssembly())
-                .UseSchemeValidation(false)
-                .RunAsync(new Version(version));
+                .UseSchemeValidation(enabled: false)
+                .RunAsync(new Version(version), TestContext.Current.CancellationToken);
 
             scenarioContext.Set(result, nameof(MigrationResult));
         }
@@ -99,26 +100,26 @@ public class MigrationSteps(ScenarioContext scenarioContext)
         }
     }
 
-    [When(@"I run migration to latest version")]
+    [When("I run migration to latest version")]
     public async Task WhenIRunMigrationToLatestVersionAsync()
     {
         using var engine = new MigrationEngineBuilder().UseDatabase(_connectionString, DatabaseName);
         var result = await engine
             .UseAssembly(Assembly.GetExecutingAssembly())
-            .UseSchemeValidation(false)
-            .RunAsync();
+            .UseSchemeValidation(enabled: false)
+            .RunAsync(TestContext.Current.CancellationToken);
 
         scenarioContext.Set(result, nameof(MigrationResult));
     }
 
-    [When(@"I rollback (.*) migration step")]
+    [When("I rollback (.*) migration step")]
     public async Task WhenIRollbackMigrationStepsAsync(int steps)
     {
         using var engine = new MigrationEngineBuilder().UseDatabase(_connectionString, DatabaseName);
         var result = await engine
             .UseAssembly(Assembly.GetExecutingAssembly())
-            .UseSchemeValidation(false)
-            .RollbackAsync(steps);
+            .UseSchemeValidation(enabled: false)
+            .RollbackAsync(steps, TestContext.Current.CancellationToken);
 
         scenarioContext.Set(result, nameof(MigrationResult));
     }
@@ -129,14 +130,14 @@ public class MigrationSteps(ScenarioContext scenarioContext)
         using var engine = new MigrationEngineBuilder().UseDatabase(_connectionString, DatabaseName);
         var result = await engine
             .UseAssembly(Assembly.GetExecutingAssembly())
-            .UseSchemeValidation(false)
-            .UseDryRun(true)
-            .RunAsync(new Version(version));
+            .UseSchemeValidation(enabled: false)
+            .UseDryRun(enabled: true)
+            .RunAsync(new Version(version), TestContext.Current.CancellationToken);
 
         scenarioContext.Set(result, nameof(MigrationResult));
     }
 
-    [Then(@"the migration should succeed")]
+    [Then("the migration should succeed")]
     public void ThenTheMigrationShouldSucceed()
     {
         var result = scenarioContext.Get<MigrationResult>(nameof(MigrationResult));
@@ -152,7 +153,7 @@ public class MigrationSteps(ScenarioContext scenarioContext)
         result.CurrentVersion.Should().Be(new Version(version));
     }
 
-    [Then(@"the result should indicate dry run")]
+    [Then("the result should indicate dry run")]
     public void ThenTheResultShouldIndicateDryRun()
     {
         var result = scenarioContext.Get<MigrationResult>(nameof(MigrationResult));
@@ -165,8 +166,8 @@ public class MigrationSteps(ScenarioContext scenarioContext)
     {
         var db = DbHelper.GetDatabase(_client, DatabaseName);
         using var cursor = await db.GetCollection<BsonDocument>("clients")
-            .FindAsync(FilterDefinition<BsonDocument>.Empty, new FindOptions<BsonDocument> { Limit = 1 });
-        var doc = await cursor.FirstOrDefaultAsync();
+            .FindAsync(FilterDefinition<BsonDocument>.Empty, new FindOptions<BsonDocument> { Limit = 1 }, TestContext.Current.CancellationToken);
+        var doc = await cursor.FirstOrDefaultAsync(TestContext.Current.CancellationToken);
 
         doc.Should().NotBeNull();
         doc.Contains(fieldName).Should().BeTrue();

@@ -38,14 +38,12 @@ public class MigrationCollectionAttributeTests
     public void Attribute_ShouldAllowMultiple()
     {
         var attributes = typeof(TestMigrationWithMultipleCollections)
-            .GetCustomAttributes(typeof(MigrationCollectionAttribute), false);
+            .GetCustomAttributes(typeof(MigrationCollectionAttribute), inherit: false);
 
         attributes.Should().HaveCount(2);
     }
 
     [MigrationCollection("users", MigrationDirection.Up)]
     [MigrationCollection("orders", MigrationDirection.Down)]
-    private sealed class TestMigrationWithMultipleCollections
-    {
-    }
+    private static class TestMigrationWithMultipleCollections;
 }

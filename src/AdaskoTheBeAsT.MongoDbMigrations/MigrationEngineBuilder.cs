@@ -25,10 +25,14 @@ public sealed class MigrationEngineBuilder
     /// <returns>The builder for chaining.</returns>
     public MigrationEngineBuilder UseTls(X509Certificate2 certificate)
     {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(certificate);
+#else
         if (certificate == null)
         {
             throw new ArgumentNullException(nameof(certificate));
         }
+#endif
 
         _tlsSettings = new SslSettings
         {
@@ -118,10 +122,14 @@ public sealed class MigrationEngineBuilder
         string databaseName,
         MongoEmulation emulation = MongoEmulation.None)
     {
+#if NET8_0_OR_GREATER
+        ArgumentNullException.ThrowIfNull(mongoClient);
+#else
         if (mongoClient == null)
         {
             throw new ArgumentNullException(nameof(mongoClient));
         }
+#endif
 
         return CreateEngine(mongoClient, databaseName, emulation, ownsClient: false);
     }

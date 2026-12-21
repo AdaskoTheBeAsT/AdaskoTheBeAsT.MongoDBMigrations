@@ -20,7 +20,7 @@ public class DatabaseManager
 
     public DatabaseManager(IMongoDatabase database, MongoEmulation emulation)
     {
-        _database = database ?? throw new TypeInitializationException("Database can't be null", null);
+        _database = database ?? throw new TypeInitializationException("Database can't be null", innerException: null);
         var isInitial = false;
         using var collectionNameList = _database.ListCollectionNames();
         if (!collectionNameList.ToList().Contains(SpecCollectionName, StringComparer.Ordinal))
@@ -68,7 +68,7 @@ public class DatabaseManager
     public Version GetVersion()
     {
         var lastMigration = GetLastAppliedMigration();
-        if (lastMigration == null || lastMigration.IsUp)
+        if (lastMigration?.IsUp != false)
         {
             return lastMigration?.Ver ?? Version.Zero();
         }
@@ -155,7 +155,7 @@ public class DatabaseManager
             return false;
         }
 
-        return indexes.Any(x => x.GetValue("name").ToString()?.StartsWith(targetIndex, StringComparison.Ordinal) == true);
+        return indexes.Exists(x => x.GetValue("name").ToString()?.StartsWith(targetIndex, StringComparison.Ordinal) == true);
     }
 
     private IMongoCollection<SpecificationItem> GetAppliedMigrations()

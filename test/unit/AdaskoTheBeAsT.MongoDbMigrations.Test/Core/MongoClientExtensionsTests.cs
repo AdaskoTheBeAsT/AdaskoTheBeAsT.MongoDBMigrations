@@ -15,7 +15,7 @@ public class MongoClientExtensionsTests
         var mockClient = new Mock<IMongoClient>(MockBehavior.Strict);
         mockClient.Setup(c => c.Settings).Returns(settings);
 
-        var result = mockClient.Object.SetTls(null);
+        var result = mockClient.Object.SetTls(config: null);
 
         result.Should().BeSameAs(mockClient.Object);
         settings.UseTls.Should().BeFalse();
@@ -43,7 +43,7 @@ public class MongoClientExtensionsTests
         var mockClient = new Mock<IMongoClient>(MockBehavior.Strict);
         mockClient.Setup(c => c.Settings).Returns(settings);
 
-        var result = mockClient.Object.SetSsh(null);
+        var result = mockClient.Object.SetSsh(config: null);
 
         result.Should().BeSameAs(mockClient.Object);
     }

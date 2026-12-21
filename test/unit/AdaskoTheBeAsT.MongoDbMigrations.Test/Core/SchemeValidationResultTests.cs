@@ -47,6 +47,6 @@ public class SchemeValidationResultTests
         result.Add(UsersCollection, isFailed: false);
         result.Add(UsersCollection, isFailed: false);
 
-        result.ValidCollections.Should().HaveCount(1);
+        result.ValidCollections.Should().ContainSingle();
     }
 }

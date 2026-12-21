@@ -11,7 +11,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithNoMigrations_ShouldNotGenerateCode()
     {
-        var source = """
+        const string source = """
             namespace TestApp;
             
             public class NotAMigration
@@ -29,7 +29,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithValidMigration_ShouldGenerateRegistry()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -48,7 +48,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("MigrationRegistry");
@@ -59,7 +59,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithIgnoredMigration_ShouldNotIncludeInRegistry()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -85,7 +85,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithAbstractMigration_ShouldNotIncludeInRegistry()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -110,7 +110,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithDuplicateVersions_ShouldReportDiagnostic()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -144,7 +144,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithVersionFromStringConstructor_ShouldParseCorrectly()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -163,7 +163,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("new AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version(2, 5, 3)");
@@ -172,7 +172,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithMultipleMigrations_ShouldOrderByVersion()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -200,7 +200,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         var migration1Index = generatedCode.IndexOf("Migration1", StringComparison.Ordinal);
@@ -212,7 +212,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithVersionFromInitializer_ShouldParseCorrectly()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -231,7 +231,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("new AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version(3, 2, 1)");
@@ -240,7 +240,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithVersionFromGetterWithReturn_ShouldParseCorrectly()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -262,7 +262,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("new AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version(4, 5, 6)");
@@ -271,7 +271,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithVersionFromGetterExpressionBody_ShouldParseCorrectly()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -293,7 +293,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("new AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version(7, 8, 9)");
@@ -302,7 +302,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithImplicitVersionCreation_ShouldParseCorrectly()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -321,7 +321,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("new AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version(1, 2, 3)");
@@ -330,7 +330,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithNameContainingSpecialChars_ShouldEscapeCorrectly()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -349,7 +349,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("\\\"Migration\\\"");
@@ -359,7 +359,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithNoNameProperty_ShouldUseClassName()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -380,7 +380,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("\"CustomMigrationClassName\"");
@@ -389,7 +389,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithNameFromInitializer_ShouldExtractCorrectly()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -408,7 +408,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("\"Initialized Name\"");
@@ -417,7 +417,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithNameFromGetterReturn_ShouldExtractCorrectly()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -439,7 +439,7 @@ public class MigrationSourceGeneratorTests
         var (diagnostics, generatedTrees) = RunGenerator(source);
 
         diagnostics.Should().BeEmpty();
-        generatedTrees.Should().HaveCount(1);
+        generatedTrees.Should().ContainSingle();
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().Contain("\"Getter Return Name\"");
@@ -448,7 +448,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithInvalidVersionString_ShouldNotGenerateCode()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
             
@@ -472,7 +472,7 @@ public class MigrationSourceGeneratorTests
     [Fact]
     public void Generator_WithClassNotImplementingIMigration_ShouldNotGenerate()
     {
-        var source = """
+        const string source = """
             using System.Threading.Tasks;
             
             namespace TestApp;
@@ -491,9 +491,308 @@ public class MigrationSourceGeneratorTests
         generatedTrees.Should().BeEmpty();
     }
 
+    [Fact]
+    public void Generator_WithVersionInheritedFromBaseClass_ShouldNotIncludeInRegistry()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public abstract class BaseMigration : IMigration
+            {
+                public Version Version => new Version(1, 0, 0);
+                public string Name => "Base";
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            
+            public class DerivedMigration : BaseMigration
+            {
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Generator_WithAutoVersionPropertyWithoutInitializer_ShouldNotIncludeInRegistry()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public class TestMigration : IMigration
+            {
+                public Version Version { get; }
+                public string Name => "Test Migration";
+                
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Generator_WithVersionStringLiteralImplicitConversion_ShouldParseCorrectly()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public class TestMigration : IMigration
+            {
+                public Version Version => "1.2.3";
+                public string Name => "Test Migration";
+                
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().ContainSingle();
+
+        var generatedCode = generatedTrees[0].ToString();
+        generatedCode.Should().Contain("new AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version(1, 2, 3)");
+    }
+
+    [Fact]
+    public void Generator_WithDynamicVersionExpression_ShouldNotIncludeInRegistry()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public class TestMigration : IMigration
+            {
+                public Version Version => GetVersion();
+                public string Name => "Test Migration";
+                
+                private static Version GetVersion() => new Version(1, 0, 0);
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Generator_WithObjectCreationWithoutArgumentList_ShouldNotIncludeInRegistry()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public class TestMigration : IMigration
+            {
+                public Version Version => new Version { };
+                public string Name => "Test Migration";
+                
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Generator_WithWrongNumberOfVersionArguments_ShouldNotIncludeInRegistry()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public class TestMigration : IMigration
+            {
+                public Version Version => new Version();
+                public string Name => "Test Migration";
+                
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Generator_WithNonLiteralVersionArguments_ShouldNotIncludeInRegistry()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public class TestMigration : IMigration
+            {
+                private const int Major = 1;
+                public Version Version => new Version(Major, 0, 0);
+                public string Name => "Test Migration";
+                
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Generator_WithNonNumericVersionStringParts_ShouldNotIncludeInRegistry()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public class TestMigration : IMigration
+            {
+                public Version Version => new Version("1.x.0");
+                public string Name => "Test Migration";
+                
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Generator_WithNameInheritedFromBaseClass_ShouldUseClassName()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public abstract class BaseMigration : IMigration
+            {
+                public abstract Version Version { get; }
+                public string Name => "Base Name";
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            
+            public class InheritedNameMigration : BaseMigration
+            {
+                public override Version Version => new Version(1, 0, 0);
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().ContainSingle();
+
+        var generatedCode = generatedTrees[0].ToString();
+        generatedCode.Should().Contain("\"InheritedNameMigration\"");
+    }
+
+    [Fact]
+    public void Generator_WithNameFromGetterExpressionBody_ShouldExtractCorrectly()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public class TestMigration : IMigration
+            {
+                public Version Version => new Version(1, 0, 0);
+                public string Name
+                {
+                    get => "Getter Expression Name";
+                }
+                
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().ContainSingle();
+
+        var generatedCode = generatedTrees[0].ToString();
+        generatedCode.Should().Contain("\"Getter Expression Name\"");
+    }
+
+    [Fact]
+    public void Generator_WithAutoNamePropertyWithoutInitializer_ShouldUseClassName()
+    {
+        const string source = """
+            using System.Threading.Tasks;
+            using AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
+            
+            namespace TestApp;
+            
+            public class AutoNameMigration : IMigration
+            {
+                public Version Version => new Version(1, 0, 0);
+                public string Name { get; }
+                
+                public Task UpAsync(MigrationContext context) => Task.CompletedTask;
+                public Task DownAsync(MigrationContext context) => Task.CompletedTask;
+            }
+            """;
+
+        var (diagnostics, generatedTrees) = RunGenerator(source);
+
+        diagnostics.Should().BeEmpty();
+        generatedTrees.Should().ContainSingle();
+
+        var generatedCode = generatedTrees[0].ToString();
+        generatedCode.Should().Contain("\"AutoNameMigration\"");
+    }
+
     private static (ImmutableArray<Diagnostic> Diagnostics, ImmutableArray<SyntaxTree> GeneratedTrees) RunGenerator(string source)
     {
-        var syntaxTree = CSharpSyntaxTree.ParseText(source);
+        var syntaxTree = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken);
 
         var references = new List<MetadataReference>
         {
@@ -518,7 +817,8 @@ public class MigrationSourceGeneratorTests
         _ = driver.RunGeneratorsAndUpdateCompilation(
             compilation,
             out var outputCompilation,
-            out var diagnostics);
+            out var diagnostics,
+            TestContext.Current.CancellationToken);
 
         var generatedTrees = outputCompilation.SyntaxTrees
             .Where(t => t.FilePath.EndsWith(".g.cs", StringComparison.Ordinal))

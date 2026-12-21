@@ -1,6 +1,7 @@
 using System.Reflection;
 using AwesomeAssertions;
 using Reqnroll;
+using Xunit;
 using Version = AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version;
 
 namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Steps;
@@ -18,8 +19,8 @@ public class ComplexMigrationSteps(ScenarioContext scenarioContext)
         using var engine = new MigrationEngineBuilder().UseDatabase(_connectionString, DatabaseName);
         var result = await engine
             .UseAssembly(Assembly.GetExecutingAssembly())
-            .UseSchemeValidation(false)
-            .RunAsync(new Version(version));
+            .UseSchemeValidation(enabled: false)
+            .RunAsync(new Version(version), TestContext.Current.CancellationToken);
 
         scenarioContext.Set(result, "MigrationResult");
     }
@@ -33,38 +34,38 @@ public class ComplexMigrationSteps(ScenarioContext scenarioContext)
         using var engine = new MigrationEngineBuilder().UseDatabase(_connectionString, DatabaseName);
         var result = await engine
             .UseAssembly(Assembly.GetExecutingAssembly())
-            .UseSchemeValidation(false)
+            .UseSchemeValidation(enabled: false)
             .UseBeforeMigration(_ => beforeCount++)
             .UseAfterMigration((_, _) => afterCount++)
-            .RunAsync(new Version(version));
+            .RunAsync(new Version(version), TestContext.Current.CancellationToken);
 
         scenarioContext.Set(result, "MigrationResult");
         scenarioContext.Set(beforeCount, "BeforeHookCount");
         scenarioContext.Set(afterCount, "AfterHookCount");
     }
 
-    [Then(@"the before hook should be called (.*) time")]
+    [Then("the before hook should be called (.*) time")]
     public void ThenTheBeforeHookShouldBeCalledTimes(int expectedCount)
     {
         var count = scenarioContext.Get<int>("BeforeHookCount");
         count.Should().Be(expectedCount);
     }
 
-    [Then(@"the after hook should be called (.*) time")]
+    [Then("the after hook should be called (.*) time")]
     public void ThenTheAfterHookShouldBeCalledTimes(int expectedCount)
     {
         var count = scenarioContext.Get<int>("AfterHookCount");
         count.Should().Be(expectedCount);
     }
 
-    [When(@"I rollback (.*) migration steps")]
+    [When("I rollback (.*) migration steps")]
     public async Task WhenIRollbackMultipleMigrationStepsAsync(int steps)
     {
         using var engine = new MigrationEngineBuilder().UseDatabase(_connectionString, DatabaseName);
         var result = await engine
             .UseAssembly(Assembly.GetExecutingAssembly())
-            .UseSchemeValidation(false)
-            .RollbackAsync(steps);
+            .UseSchemeValidation(enabled: false)
+            .RollbackAsync(steps, TestContext.Current.CancellationToken);
 
         scenarioContext.Set(result, "MigrationResult");
     }
@@ -87,7 +88,7 @@ public class ComplexMigrationSteps(ScenarioContext scenarioContext)
             using var engine = new MigrationEngineBuilder().UseDatabase(_connectionString, DatabaseName);
             await engine
                 .UseAssembly(Assembly.GetExecutingAssembly())
-                .UseSchemeValidation(false)
+                .UseSchemeValidation(enabled: false)
                 .RunAsync(new Version(version), cts.Token);
         }
         catch (OperationCanceledException ex)
@@ -101,7 +102,7 @@ public class ComplexMigrationSteps(ScenarioContext scenarioContext)
         }
     }
 
-    [Then(@"the migration should be cancelled")]
+    [Then("the migration should be cancelled")]
     public void ThenTheMigrationShouldBeCancelled()
     {
         var exception = scenarioContext.Get<Exception>("CaughtException");

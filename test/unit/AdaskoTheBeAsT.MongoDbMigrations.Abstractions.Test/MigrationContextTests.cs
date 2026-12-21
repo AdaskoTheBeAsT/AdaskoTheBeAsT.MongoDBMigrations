@@ -10,8 +10,8 @@ public class MigrationContextTests
     [Fact]
     public void Constructor_WithValidParameters_ShouldSetProperties()
     {
-        var databaseMock = new Mock<IMongoDatabase>(MockBehavior.Loose);
-        var sessionMock = new Mock<IClientSessionHandle>(MockBehavior.Loose);
+        var databaseMock = new Mock<IMongoDatabase>(MockBehavior.Strict);
+        var sessionMock = new Mock<IClientSessionHandle>(MockBehavior.Strict);
         using var cts = new CancellationTokenSource();
 
         var context = new MigrationContext(databaseMock.Object, sessionMock.Object, cts.Token);
@@ -24,9 +24,9 @@ public class MigrationContextTests
     [Fact]
     public void Constructor_WithNullSession_ShouldSetSessionToNull()
     {
-        var databaseMock = new Mock<IMongoDatabase>(MockBehavior.Loose);
+        var databaseMock = new Mock<IMongoDatabase>(MockBehavior.Strict);
 
-        var context = new MigrationContext(databaseMock.Object, null, CancellationToken.None);
+        var context = new MigrationContext(databaseMock.Object, session: null, CancellationToken.None);
 
         context.Database.Should().BeSameAs(databaseMock.Object);
         context.Session.Should().BeNull();
@@ -36,9 +36,9 @@ public class MigrationContextTests
     [Fact]
     public void Constructor_WithDefaultCancellationToken_ShouldWork()
     {
-        var databaseMock = new Mock<IMongoDatabase>(MockBehavior.Loose);
+        var databaseMock = new Mock<IMongoDatabase>(MockBehavior.Strict);
 
-        var context = new MigrationContext(databaseMock.Object, null, default);
+        var context = new MigrationContext(databaseMock.Object, session: null, default);
 
         context.CancellationToken.Should().Be(CancellationToken.None);
     }

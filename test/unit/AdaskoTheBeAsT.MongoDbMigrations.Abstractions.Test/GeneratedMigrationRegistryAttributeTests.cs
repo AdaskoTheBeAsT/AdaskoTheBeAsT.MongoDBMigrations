@@ -18,9 +18,9 @@ public class GeneratedMigrationRegistryAttributeTests
     public void GeneratedMigrationRegistryAttribute_ShouldBeApplicableToClass()
     {
         var attributes = typeof(GeneratedRegistry)
-            .GetCustomAttributes(typeof(GeneratedMigrationRegistryAttribute), false);
+            .GetCustomAttributes(typeof(GeneratedMigrationRegistryAttribute), inherit: false);
 
-        attributes.Should().HaveCount(1);
+        attributes.Should().ContainSingle();
     }
 
     [Fact]
@@ -44,7 +44,5 @@ public class GeneratedMigrationRegistryAttributeTests
     }
 
     [GeneratedMigrationRegistry]
-    private static class GeneratedRegistry
-    {
-    }
+    private static class GeneratedRegistry;
 }

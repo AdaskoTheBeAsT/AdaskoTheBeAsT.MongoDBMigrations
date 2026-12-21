@@ -38,7 +38,7 @@ internal static class CollectionNameExtractor
 
         if (method is null)
         {
-            return Array.Empty<string>();
+            return [];
         }
 
         var collections = new List<string>();
@@ -48,8 +48,7 @@ internal static class CollectionNameExtractor
 
         foreach (var invocation in invocations)
         {
-            var methodSymbol = semanticModel.GetSymbolInfo(invocation).Symbol as IMethodSymbol;
-            if (methodSymbol is null)
+            if (semanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol methodSymbol)
             {
                 continue;
             }
@@ -104,7 +103,7 @@ internal static class CollectionNameExtractor
         InvocationExpressionSyntax invocation,
         SemanticModel semanticModel)
     {
-        if (invocation.ArgumentList.Arguments.Count == 0)
+        if (!invocation.ArgumentList.Arguments.Any())
         {
             return null;
         }
@@ -123,25 +122,6 @@ internal static class CollectionNameExtractor
             return str;
         }
 
-        if (firstArg is InvocationExpressionSyntax nameofInvocation &&
-            nameofInvocation.Expression is IdentifierNameSyntax identifier &&
-            string.Equals(identifier.Identifier.ValueText, "nameof", StringComparison.OrdinalIgnoreCase) &&
-            nameofInvocation.ArgumentList.Arguments.Count == 1)
-        {
-            var nameofArg = nameofInvocation.ArgumentList.Arguments[0].Expression;
-            return GetLastIdentifier(nameofArg);
-        }
-
         return null;
-    }
-
-    private static string? GetLastIdentifier(ExpressionSyntax expression)
-    {
-        return expression switch
-        {
-            IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
-            MemberAccessExpressionSyntax memberAccess => memberAccess.Name.Identifier.ValueText,
-            _ => null,
-        };
     }
 }

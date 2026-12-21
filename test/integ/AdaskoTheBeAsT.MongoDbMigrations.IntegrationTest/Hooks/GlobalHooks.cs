@@ -1,20 +1,21 @@
 using MongoDB.Driver;
 using Reqnroll;
 using Testcontainers.MongoDb;
+using Xunit;
 
 namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Hooks;
 
 [Binding]
-public sealed class GlobalHooks
+public static class GlobalHooks
 {
     private static MongoDbContainer? _container;
-    private static IMongoClient? _client;
+    private static MongoClient? _client;
 
     [BeforeTestRun]
     public static async Task StartMongoAsync()
     {
         _container = new MongoDbBuilder("mongo:8.2.3").Build();
-        await _container.StartAsync();
+        await _container.StartAsync(TestContext.Current.CancellationToken);
         _client = new MongoClient(_container.GetConnectionString());
     }
 
@@ -29,9 +30,9 @@ public sealed class GlobalHooks
     }
 
     [BeforeScenario(Order = 1)]
-    public void Register(ScenarioContext ctx)
+    public static void Register(ScenarioContext ctx)
     {
         ctx.Set(_container!.GetConnectionString(), "ConnectionString");
-        ctx.Set(_client!);
+        ctx.Set<IMongoClient>(_client!);
     }
 }

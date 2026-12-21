@@ -8,7 +8,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Migrations;
 
 public class FirstMigration : IMigration
 {
-    public Version Version => new Version(1, 0, 0);
+    public Version Version => new(1, 0, 0);
 
     public string Name => "Rename name column to firstName";
 

@@ -7,7 +7,7 @@ public class MigrationResult
 {
     public Version CurrentVersion { get; set; }
 
-    public IList<InterimMigrationResult> InterimSteps { get; set; } = new List<InterimMigrationResult>();
+    public IList<InterimMigrationResult> InterimSteps { get; set; } = [];
 
     public string? ServerAddress { get; set; }
 

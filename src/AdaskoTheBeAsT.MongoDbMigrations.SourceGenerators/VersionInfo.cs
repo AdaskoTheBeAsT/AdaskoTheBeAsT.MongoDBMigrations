@@ -7,22 +7,15 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.SourceGenerators;
 /// Version information extracted from migration.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
-internal readonly struct VersionInfo
+internal readonly struct VersionInfo(int major, int minor, int revision)
     : IComparable<VersionInfo>,
         IEquatable<VersionInfo>
 {
-    public VersionInfo(int major, int minor, int revision)
-    {
-        Major = major;
-        Minor = minor;
-        Revision = revision;
-    }
+    public int Major { get; } = major;
 
-    public int Major { get; }
+    public int Minor { get; } = minor;
 
-    public int Minor { get; }
-
-    public int Revision { get; }
+    public int Revision { get; } = revision;
 
     public static bool operator ==(VersionInfo a, VersionInfo b) => a.Equals(b);
 

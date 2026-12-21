@@ -6,8 +6,8 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.Core.Contracts;
 
 public class SchemeValidationResult
 {
-    private readonly IList<string> _validCollections = new List<string>();
-    private readonly IList<string> _invalidCollections = new List<string>();
+    private readonly List<string> _validCollections = [];
+    private readonly List<string> _invalidCollections = [];
 
     public IEnumerable<string> ValidCollections => _validCollections.Distinct(StringComparer.Ordinal);
 

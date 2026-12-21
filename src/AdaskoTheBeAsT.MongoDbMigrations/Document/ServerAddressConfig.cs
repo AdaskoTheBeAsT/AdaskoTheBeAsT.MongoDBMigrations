@@ -5,7 +5,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.Document;
 public class ServerAddressConfig
 {
     private string _host = string.Empty;
-    private uint _port = 0;
+    private uint _port;
 
     public string Host
     {

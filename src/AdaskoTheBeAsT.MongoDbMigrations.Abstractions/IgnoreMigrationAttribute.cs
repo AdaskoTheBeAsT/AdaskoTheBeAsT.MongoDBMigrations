@@ -6,6 +6,4 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.Abstractions;
 /// Marks a migration class to be ignored during migration discovery.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
-public sealed class IgnoreMigrationAttribute : Attribute
-{
-}
+public sealed class IgnoreMigrationAttribute : Attribute;

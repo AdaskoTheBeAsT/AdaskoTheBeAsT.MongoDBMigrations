@@ -18,9 +18,9 @@ public class IgnoreMigrationAttributeTests
     public void IgnoreMigrationAttribute_ShouldBeApplicableToClass()
     {
         var attributes = typeof(IgnoredMigration)
-            .GetCustomAttributes(typeof(IgnoreMigrationAttribute), false);
+            .GetCustomAttributes(typeof(IgnoreMigrationAttribute), inherit: false);
 
-        attributes.Should().HaveCount(1);
+        attributes.Should().ContainSingle();
     }
 
     [Fact]
@@ -44,7 +44,5 @@ public class IgnoreMigrationAttributeTests
     }
 
     [IgnoreMigration]
-    private sealed class IgnoredMigration
-    {
-    }
+    private static class IgnoredMigration;
 }

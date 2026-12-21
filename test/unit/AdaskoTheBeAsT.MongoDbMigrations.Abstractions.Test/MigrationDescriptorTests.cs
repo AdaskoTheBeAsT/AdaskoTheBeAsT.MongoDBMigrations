@@ -21,7 +21,7 @@ public class MigrationDescriptorTests
             upCollections,
             downCollections);
 
-        descriptor.MigrationType.Should().Be(typeof(TestMigration));
+        descriptor.MigrationType.Should().Be<TestMigration>();
         descriptor.Version.Should().Be(version);
         descriptor.Name.Should().Be("Test Migration");
         descriptor.UpCollections.Should().BeEquivalentTo(upCollections);
@@ -35,8 +35,8 @@ public class MigrationDescriptorTests
             null!,
             new Version(1, 0, 0),
             TestName,
-            Array.Empty<string>(),
-            Array.Empty<string>());
+            [],
+            []);
 
         act.Should().Throw<ArgumentNullException>()
             .WithParameterName("migrationType");
@@ -49,8 +49,8 @@ public class MigrationDescriptorTests
             typeof(TestMigration),
             new Version(1, 0, 0),
             null!,
-            Array.Empty<string>(),
-            Array.Empty<string>());
+            [],
+            []);
 
         act.Should().Throw<ArgumentNullException>()
             .WithParameterName("name");
@@ -64,7 +64,7 @@ public class MigrationDescriptorTests
             new Version(1, 0, 0),
             TestName,
             null!,
-            Array.Empty<string>());
+            []);
 
         act.Should().Throw<ArgumentNullException>()
             .WithParameterName("upCollections");
@@ -77,7 +77,7 @@ public class MigrationDescriptorTests
             typeof(TestMigration),
             new Version(1, 0, 0),
             TestName,
-            Array.Empty<string>(),
+            [],
             null!);
 
         act.Should().Throw<ArgumentNullException>()
@@ -91,8 +91,8 @@ public class MigrationDescriptorTests
             typeof(TestMigration),
             new Version(1, 0, 0),
             TestName,
-            Array.Empty<string>(),
-            Array.Empty<string>());
+            [],
+            []);
 
         var instance = descriptor.CreateInstance();
 
@@ -107,8 +107,8 @@ public class MigrationDescriptorTests
             typeof(TestMigration),
             new Version(1, 0, 0),
             TestName,
-            Array.Empty<string>(),
-            Array.Empty<string>());
+            [],
+            []);
 
         var instance1 = descriptor.CreateInstance();
         var instance2 = descriptor.CreateInstance();

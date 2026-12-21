@@ -4,6 +4,7 @@ using AwesomeAssertions;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Reqnroll;
+using Xunit;
 using Version = AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Version;
 
 namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Steps;
@@ -18,7 +19,7 @@ public class SchemaValidationSteps(ScenarioContext scenarioContext)
 
     private string DatabaseName => scenarioContext.Get<string>(nameof(DatabaseName));
 
-    [Given(@"the collection has documents with inconsistent schema")]
+    [Given("the collection has documents with inconsistent schema")]
     public async Task GivenTheCollectionHasDocumentsWithInconsistentSchemaAsync(DataTable table)
     {
         var db = DbHelper.GetDatabase(_client, DatabaseName);
@@ -33,7 +34,7 @@ public class SchemaValidationSteps(ScenarioContext scenarioContext)
                 doc.Add("isActive", bool.Parse(row["isActive"]));
             }
 
-            await collection.InsertOneAsync(doc);
+            await collection.InsertOneAsync(doc, cancellationToken: TestContext.Current.CancellationToken);
         }
     }
 
@@ -44,7 +45,7 @@ public class SchemaValidationSteps(ScenarioContext scenarioContext)
         var result = await engine
             .UseAssembly(Assembly.GetExecutingAssembly())
             .UseSchemeValidation(enabled: true, GetProjectPath())
-            .RunAsync(new Version(version));
+            .RunAsync(new Version(version), TestContext.Current.CancellationToken);
 
         scenarioContext.Set(result, "MigrationResult");
     }
@@ -60,7 +61,7 @@ public class SchemaValidationSteps(ScenarioContext scenarioContext)
             var result = await engine
                 .UseAssembly(Assembly.GetExecutingAssembly())
                 .UseSchemeValidation(enabled: true, GetProjectPath())
-                .RunAsync(new Version(version));
+                .RunAsync(new Version(version), TestContext.Current.CancellationToken);
 
             scenarioContext.Set(result, "MigrationResult");
         }
@@ -75,7 +76,7 @@ public class SchemaValidationSteps(ScenarioContext scenarioContext)
         }
     }
 
-    [Then(@"the migration should throw an exception")]
+    [Then("the migration should throw an exception")]
     public void ThenTheMigrationShouldThrowAnException()
     {
         var exception = scenarioContext.Get<Exception>("CaughtException");

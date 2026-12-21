@@ -12,11 +12,9 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.Core;
 /// <summary>
 /// Works with local migrations.
 /// </summary>
-internal class MigrationManager
+internal sealed class MigrationManager
 {
     private Assembly? _assembly;
-
-    //// private IReadOnlyList<MigrationDescriptor>? _generatedRegistry;
 
     /// <summary>
     /// Migration manager constructor.
@@ -33,9 +31,9 @@ internal class MigrationManager
     public static List<IMigration> GetAllMigrations(Assembly assembly)
     {
         var registry = FindGeneratedRegistry(assembly);
-        if (registry != null && registry.Count > 0)
+        if (registry?.Count > 0)
         {
-            return registry.Select(d => d.CreateInstance()).ToList();
+            return [.. registry.Select(d => d.CreateInstance())];
         }
 
         return GetAllMigrationsViaReflection(assembly);
@@ -47,12 +45,7 @@ internal class MigrationManager
     /// <param name="assembly">Assembly where migration classes located.</param>
     public void SetAssembly(Assembly assembly)
     {
-        if (assembly == null)
-        {
-            throw new ArgumentNullException(nameof(assembly));
-        }
-
-        _assembly = assembly;
+        _assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
     }
 
     /// <summary>
@@ -87,22 +80,15 @@ internal class MigrationManager
         }
 
         // Ok no problem let's try to find migrations in executing assembly
-        var stackFrames = new StackTrace().GetFrames();
-        if (stackFrames == null)
-        {
-            throw new InvalidOperationException("Can't find assembly with migrations. Try use LookInAssemblyOfType() method before.");
-        }
+        var stackFrames = new StackTrace().GetFrames()
+            ?? throw new InvalidOperationException("Can't find assembly with migrations. Try use LookInAssemblyOfType() method before.");
 
         var currentAssembly = Assembly.GetExecutingAssembly();
         var callingFrame = stackFrames
             .FirstOrDefault(a => a.GetMethod()?.DeclaringType?.Assembly != currentAssembly);
 
-        var trueCallingAssembly = callingFrame?.GetMethod()?.DeclaringType?.Assembly;
-
-        if (trueCallingAssembly == null)
-        {
-            throw new InvalidOperationException("Can't find assembly with migrations. Try use LookInAssemblyOfType() method before.");
-        }
+        var trueCallingAssembly = callingFrame?.GetMethod()?.DeclaringType?.Assembly
+            ?? throw new InvalidOperationException("Can't find assembly with migrations. Try use LookInAssemblyOfType() method before.");
 
         return GetAllMigrations(trueCallingAssembly);
     }
@@ -117,31 +103,37 @@ internal class MigrationManager
     public List<IMigration> GetMigrations(Version currentVersion, Version targetVersion)
     {
         var migrations = GetAllMigrations();
-        if (migrations.All(x => x.Version != targetVersion) && targetVersion != Version.Zero())
+        if (migrations.TrueForAll(x => x.Version != targetVersion) && targetVersion != Version.Zero())
         {
-            throw new MigrationNotFoundException(_assembly?.FullName ?? string.Empty, null);
+            throw new MigrationNotFoundException(_assembly?.FullName ?? string.Empty, innerException: null);
         }
 
         if (targetVersion > currentVersion)
         {
-            migrations = migrations
-                .Where(x => x.Version > currentVersion && x.Version <= targetVersion)
-                .OrderBy(x => x.Version).ToList();
+            migrations =
+            [
+                .. migrations
+                    .Where(x => x.Version > currentVersion && x.Version <= targetVersion)
+                    .OrderBy(x => x.Version),
+            ];
         }
         else if (targetVersion < currentVersion)
         {
-            migrations = migrations
-                .Where(x => x.Version <= currentVersion && x.Version > targetVersion)
-                .OrderByDescending(x => x.Version).ToList();
+            migrations =
+            [
+                .. migrations
+                    .Where(x => x.Version <= currentVersion && x.Version > targetVersion)
+                    .OrderByDescending(x => x.Version),
+            ];
         }
         else
         {
-            return Enumerable.Empty<IMigration>().ToList();
+            return [];
         }
 
-        if (!migrations.Any())
+        if (migrations.Count == 0)
         {
-            throw new MigrationNotFoundException(_assembly?.FullName ?? string.Empty, null);
+            throw new MigrationNotFoundException(_assembly?.FullName ?? string.Empty, innerException: null);
         }
 
         return migrations;
@@ -159,7 +151,7 @@ internal class MigrationManager
         var registry = FindGeneratedRegistry(_assembly);
         if (registry == null || registry.Count == 0)
         {
-            return Enumerable.Empty<string>();
+            return [];
         }
 
         var migrationTypes = migrations.Select(m => m.GetType().FullName).ToHashSet(StringComparer.Ordinal);
@@ -177,7 +169,7 @@ internal class MigrationManager
     public Version GetNewestLocalVersion()
     {
         var migrations = GetAllMigrations();
-        if (!migrations.Any())
+        if (migrations.Count == 0)
         {
             return Version.Zero();
         }
@@ -195,23 +187,25 @@ internal class MigrationManager
         List<IMigration> result;
         try
         {
-            result = assembly.GetTypes()
-                .Where(type =>
-                    typeof(IMigration).IsAssignableFrom(type)
-                    && !type.IsAbstract
-                    && type.GetCustomAttribute<IgnoreMigrationAttribute>() == null)
-                .Select(Activator.CreateInstance)
-                .OfType<IMigration>()
-                .ToList();
+            result =
+            [
+                .. assembly.GetTypes()
+                    .Where(type =>
+                        typeof(IMigration).IsAssignableFrom(type)
+                        && !type.IsAbstract
+                        && !Attribute.IsDefined(type, typeof(IgnoreMigrationAttribute)))
+                    .Select(Activator.CreateInstance)
+                    .OfType<IMigration>(),
+            ];
         }
         catch (Exception exception)
         {
             throw new InvalidOperationException($"Can't find migrations in assembly {assembly.FullName}", exception);
         }
 
-        if (!result.Any())
+        if (result.Count == 0)
         {
-            throw new MigrationNotFoundException(assembly.FullName ?? string.Empty, null);
+            throw new MigrationNotFoundException(assembly.FullName ?? string.Empty, innerException: null);
         }
 
         return result;
@@ -232,7 +226,7 @@ internal class MigrationManager
         try
         {
             var registryType = assembly.GetTypes()
-                .FirstOrDefault(t => t.GetCustomAttribute<GeneratedMigrationRegistryAttribute>() != null);
+                .FirstOrDefault(t => Attribute.IsDefined(t, typeof(GeneratedMigrationRegistryAttribute)));
 
             if (registryType == null)
             {
@@ -240,7 +234,7 @@ internal class MigrationManager
             }
 
             var method = registryType.GetMethod(nameof(GetAllMigrations), BindingFlags.Public | BindingFlags.Static);
-            return method?.Invoke(null, null) as IReadOnlyList<MigrationDescriptor>;
+            return method?.Invoke(obj: null, parameters: null) as IReadOnlyList<MigrationDescriptor>;
         }
         catch (Exception)
         {

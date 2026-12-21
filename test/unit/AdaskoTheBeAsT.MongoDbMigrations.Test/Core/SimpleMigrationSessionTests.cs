@@ -33,7 +33,9 @@ public class SimpleMigrationSessionTests
 
         using var transaction = session.BeginTransaction();
 
+#pragma warning disable MA0040 // Intentionally testing default CancellationToken parameter
         var act = () => transaction.Commit();
+#pragma warning restore MA0040
 
         act.Should().NotThrow();
     }
@@ -68,6 +70,7 @@ public class SimpleMigrationSessionTests
     {
         var session = new SimpleMigrationSession();
 
+#pragma warning disable IDE0063 // Explicit using block clarifies double-dispose scope and avoids IDISP017
 #pragma warning disable S3966 // Intentional double dispose to verify idempotent Dispose behavior
         using (var transaction = session.BeginTransaction())
         {
@@ -77,5 +80,6 @@ public class SimpleMigrationSessionTests
             transaction.Session.Should().BeNull();
         }
 #pragma warning restore S3966
+#pragma warning restore IDE0063
     }
 }
