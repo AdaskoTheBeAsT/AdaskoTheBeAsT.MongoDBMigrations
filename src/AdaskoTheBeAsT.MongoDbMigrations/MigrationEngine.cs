@@ -252,10 +252,8 @@ public sealed class MigrationEngine
         }
     }
 
-#pragma warning disable MA0051 // Method is too long
     private async Task<MigrationResult> RunInternalAsync(Version version, CancellationToken cancellationToken)
     {
-#pragma warning restore MA0051
         var effectiveToken = _token.CanBeCanceled ? _token : cancellationToken;
 
         var currentDatabaseVersion = _status.GetVersion();
@@ -278,26 +276,7 @@ public sealed class MigrationEngine
         effectiveToken.ThrowIfCancellationRequested();
 
         var isUp = version > currentDatabaseVersion;
-
-        if (_schemeValidationNeeded)
-        {
-            var collectionNames = _locator.GetCollectionNames(migrations, isUp);
-            if (collectionNames.Any())
-            {
-                var validationResult = await MongoSchemeValidator.ValidateAsync(
-                    collectionNames,
-                    _database,
-                    effectiveToken).ConfigureAwait(false);
-
-                if (validationResult.FailedCollections.Any())
-                {
-                    result.Success = false;
-                    var failedCollections = string.Join(Environment.NewLine, validationResult.FailedCollections);
-                    throw new InvalidOperationException(
-                        $"Some schema validation issues found in: {failedCollections}");
-                }
-            }
-        }
+        await ValidateSchemaIfNeededAsync(migrations, isUp, result, effectiveToken).ConfigureAwait(false);
 
         var counter = 0;
         var session = _useTransaction
@@ -307,70 +286,19 @@ public sealed class MigrationEngine
         using (var transaction = session.BeginTransaction())
         {
             var context = new MigrationContext(_database, transaction.Session, effectiveToken);
-            foreach (var m in migrations)
+            foreach (var migration in migrations)
             {
                 effectiveToken.ThrowIfCancellationRequested();
-
                 counter++;
-                var increment = new InterimMigrationResult();
-                var migrationSuccess = true;
 
-                try
-                {
-                    foreach (var beforeHandler in _beforeMigrationHandlers)
-                    {
-                        beforeHandler(m);
-                    }
-
-                    if (!_dryRun)
-                    {
-                        if (isUp)
-                        {
-                            await m.UpAsync(context).ConfigureAwait(false);
-                        }
-                        else
-                        {
-                            await m.DownAsync(context).ConfigureAwait(false);
-                        }
-
-                        var insertedMigration = _status.SaveMigration(m, isUp, transaction.Session);
-                        increment.MigrationName = insertedMigration.Name;
-                        increment.TargetVersion = insertedMigration.Ver;
-                    }
-                    else
-                    {
-                        increment.MigrationName = m.Name;
-                        increment.TargetVersion = m.Version;
-                    }
-
-                    increment.ServerAddress = result.ServerAddress;
-                    increment.DatabaseName = result.DatabaseName;
-                    increment.CurrentNumber = counter;
-                    increment.TotalCount = migrations.Count;
-                    result.InterimSteps.Add(increment);
-                }
-                catch (Exception ex)
-                {
-                    result.Success = false;
-#pragma warning disable S1854 // False positive - migrationSuccess is used in finally block which runs before exception propagates
-                    migrationSuccess = false;
-#pragma warning restore S1854
-                    throw new InvalidOperationException("Something went wrong during migration", ex);
-                }
-                finally
-                {
-                    foreach (var afterHandler in _afterMigrationHandlers)
-                    {
-                        afterHandler(m, migrationSuccess);
-                    }
-
-                    foreach (var action in _progressHandlers)
-                    {
-                        action(increment);
-                    }
-
-                    result.CurrentVersion = !_dryRun ? _status.GetVersion() : version;
-                }
+                await ExecuteMigrationStepAsync(
+                    migration,
+                    context,
+                    result,
+                    isUp,
+                    counter,
+                    migrations.Count,
+                    version).ConfigureAwait(false);
             }
 
             if (!_dryRun)
@@ -380,5 +308,126 @@ public sealed class MigrationEngine
         }
 
         return result;
+    }
+
+    private async Task ValidateSchemaIfNeededAsync(
+        IEnumerable<IMigration> migrations,
+        bool isUp,
+        MigrationResult result,
+        CancellationToken cancellationToken)
+    {
+        if (!_schemeValidationNeeded)
+        {
+            return;
+        }
+
+        var collectionNames = _locator.GetCollectionNames(migrations, isUp);
+        if (!collectionNames.Any())
+        {
+            return;
+        }
+
+        var validationResult = await MongoSchemeValidator.ValidateAsync(
+            collectionNames,
+            _database,
+            cancellationToken).ConfigureAwait(false);
+
+        if (validationResult.FailedCollections.Any())
+        {
+            result.Success = false;
+            var failedCollections = string.Join(Environment.NewLine, validationResult.FailedCollections);
+            throw new InvalidOperationException(
+                $"Some schema validation issues found in: {failedCollections}");
+        }
+    }
+
+    private async Task ExecuteMigrationStepAsync(
+        IMigration migration,
+        MigrationContext context,
+        MigrationResult result,
+        bool isUp,
+        int currentNumber,
+        int totalCount,
+        Version targetVersion)
+    {
+        var increment = new InterimMigrationResult();
+        var migrationSuccess = true;
+
+        try
+        {
+            InvokeBeforeMigrationHandlers(migration);
+            await ApplyMigrationOrDryRunAsync(migration, context, isUp, increment).ConfigureAwait(false);
+
+            increment.ServerAddress = result.ServerAddress;
+            increment.DatabaseName = result.DatabaseName;
+            increment.CurrentNumber = currentNumber;
+            increment.TotalCount = totalCount;
+            result.InterimSteps.Add(increment);
+        }
+        catch (Exception ex)
+        {
+            result.Success = false;
+#pragma warning disable S1854 // False positive - migrationSuccess is used in finally block which runs before exception propagates
+            migrationSuccess = false;
+#pragma warning restore S1854
+            throw new InvalidOperationException("Something went wrong during migration", ex);
+        }
+        finally
+        {
+            InvokeAfterMigrationHandlers(migration, migrationSuccess);
+            InvokeProgressHandlers(increment);
+            result.CurrentVersion = !_dryRun ? _status.GetVersion() : targetVersion;
+        }
+    }
+
+    private async Task ApplyMigrationOrDryRunAsync(
+        IMigration migration,
+        MigrationContext context,
+        bool isUp,
+        InterimMigrationResult increment)
+    {
+        if (_dryRun)
+        {
+            increment.MigrationName = migration.Name;
+            increment.TargetVersion = migration.Version;
+            return;
+        }
+
+        if (isUp)
+        {
+            await migration.UpAsync(context).ConfigureAwait(false);
+        }
+        else
+        {
+            await migration.DownAsync(context).ConfigureAwait(false);
+        }
+
+        var insertedMigration = _status.SaveMigration(migration, isUp, context.Session);
+        increment.MigrationName = insertedMigration.Name;
+        increment.TargetVersion = insertedMigration.Ver;
+    }
+
+    private void InvokeBeforeMigrationHandlers(IMigration migration)
+    {
+        foreach (var beforeHandler in _beforeMigrationHandlers)
+        {
+            beforeHandler(migration);
+        }
+    }
+
+    private void InvokeAfterMigrationHandlers(IMigration migration, bool migrationSuccess)
+    {
+        foreach (var afterHandler in _afterMigrationHandlers)
+        {
+            afterHandler(migration, migrationSuccess);
+        }
+    }
+
+    private void InvokeProgressHandlers(InterimMigrationResult increment)
+    {
+        foreach (var action in _progressHandlers)
+        {
+            action(increment);
+        }
     }
 }

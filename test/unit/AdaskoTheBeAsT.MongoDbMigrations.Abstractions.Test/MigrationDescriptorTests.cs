@@ -5,6 +5,8 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.Abstractions.Test;
 
 public class MigrationDescriptorTests
 {
+    private const string TestName = "TestName";
+
     [Fact]
     public void Constructor_WithValidParameters_ShouldSetProperties()
     {
@@ -32,7 +34,7 @@ public class MigrationDescriptorTests
         var act = () => new MigrationDescriptor(
             null!,
             new Version(1, 0, 0),
-            "TestName",
+            TestName,
             Array.Empty<string>(),
             Array.Empty<string>());
 
@@ -60,7 +62,7 @@ public class MigrationDescriptorTests
         var act = () => new MigrationDescriptor(
             typeof(TestMigration),
             new Version(1, 0, 0),
-            "TestName",
+            TestName,
             null!,
             Array.Empty<string>());
 
@@ -74,7 +76,7 @@ public class MigrationDescriptorTests
         var act = () => new MigrationDescriptor(
             typeof(TestMigration),
             new Version(1, 0, 0),
-            "TestName",
+            TestName,
             Array.Empty<string>(),
             null!);
 
@@ -88,7 +90,7 @@ public class MigrationDescriptorTests
         var descriptor = new MigrationDescriptor(
             typeof(TestMigration),
             new Version(1, 0, 0),
-            "TestName",
+            TestName,
             Array.Empty<string>(),
             Array.Empty<string>());
 
@@ -104,7 +106,7 @@ public class MigrationDescriptorTests
         var descriptor = new MigrationDescriptor(
             typeof(TestMigration),
             new Version(1, 0, 0),
-            "TestName",
+            TestName,
             Array.Empty<string>(),
             Array.Empty<string>());
 

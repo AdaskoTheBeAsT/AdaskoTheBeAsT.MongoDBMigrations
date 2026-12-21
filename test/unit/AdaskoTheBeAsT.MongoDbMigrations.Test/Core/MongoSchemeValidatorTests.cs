@@ -34,7 +34,7 @@ public class MongoSchemeValidatorTests
         var databaseMock = new Mock<IMongoDatabase>(MockBehavior.Loose);
         var collectionNames = new List<string>();
 
-        var result = await MongoSchemeValidator.ValidateAsync(collectionNames, databaseMock.Object);
+        var result = await MongoSchemeValidator.ValidateAsync(collectionNames, databaseMock.Object, TestContext.Current.CancellationToken);
 
         result.Should().NotBeNull();
         result.ValidCollections.Should().BeEmpty();

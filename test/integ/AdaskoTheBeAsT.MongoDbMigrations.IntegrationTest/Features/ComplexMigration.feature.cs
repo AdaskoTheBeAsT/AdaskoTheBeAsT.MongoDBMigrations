@@ -17,22 +17,22 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
     
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public partial class ComplexMigrationScenariosFeature : object, global::Xunit.IClassFixture<ComplexMigrationScenariosFeature.FixtureData>, global::Xunit.IAsyncLifetime
+    public partial class ComplexMigrationScenariosFeature : object, Xunit.IClassFixture<ComplexMigrationScenariosFeature.FixtureData>, Xunit.IAsyncLifetime
     {
         
         private global::Reqnroll.ITestRunner testRunner;
+        
+        private Xunit.ITestOutputHelper _testOutputHelper;
         
         private static string[] featureTags = ((string[])(null));
         
         private static global::Reqnroll.FeatureInfo featureInfo = new global::Reqnroll.FeatureInfo(new global::System.Globalization.CultureInfo("en"), "Features", "Complex Migration Scenarios", "    As a developer\r\n    I want to perform complex migration operations\r\n    So th" +
                 "at I can handle advanced database evolution scenarios", global::Reqnroll.ProgrammingLanguage.CSharp, featureTags, InitializeCucumberMessages());
         
-        private global::Xunit.Abstractions.ITestOutputHelper _testOutputHelper;
-        
 #line 1 "ComplexMigration.feature"
 #line hidden
         
-        public ComplexMigrationScenariosFeature(ComplexMigrationScenariosFeature.FixtureData fixtureData, global::Xunit.Abstractions.ITestOutputHelper testOutputHelper)
+        public ComplexMigrationScenariosFeature(ComplexMigrationScenariosFeature.FixtureData fixtureData, Xunit.ITestOutputHelper testOutputHelper)
         {
             this._testOutputHelper = testOutputHelper;
         }
@@ -91,7 +91,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
         public void ScenarioInitialize(global::Reqnroll.ScenarioInfo scenarioInfo, global::Reqnroll.RuleInfo ruleInfo)
         {
             testRunner.OnScenarioInitialize(scenarioInfo, ruleInfo);
-            testRunner.ScenarioContext.ScenarioContainer.RegisterInstanceAs<global::Xunit.Abstractions.ITestOutputHelper>(_testOutputHelper);
+            testRunner.ScenarioContext.ScenarioContainer.RegisterInstanceAs<Xunit.ITestOutputHelper>(_testOutputHelper);
         }
         
         public async global::System.Threading.Tasks.Task ScenarioStartAsync()
@@ -130,7 +130,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             return new global::Reqnroll.Formatters.RuntimeSupport.FeatureLevelCucumberMessages("Features/ComplexMigration.feature.ndjson", 8);
         }
         
-        async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.InitializeAsync()
+        async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
         {
             try
             {
@@ -140,7 +140,7 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             {
                 try
                 {
-                    ((global::Xunit.IAsyncLifetime)(this)).DisposeAsync();
+                    ((Xunit.IAsyncLifetime)(this)).DisposeAsync();
                 }
                 catch (System.Exception e2)
                 {
@@ -150,12 +150,12 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.IntegrationTest.Features
             }
         }
         
-        async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.DisposeAsync()
+        async System.Threading.Tasks.ValueTask System.IAsyncDisposable.DisposeAsync()
         {
             await this.TestTearDownAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Saw-like migration - down and then up")]
+        [global::Xunit.FactAttribute(DisplayName="Saw-like migration - down and then up")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Complex Migration Scenarios")]
         [global::Xunit.TraitAttribute("Description", "Saw-like migration - down and then up")]
         public async global::System.Threading.Tasks.Task Saw_LikeMigration_DownAndThenUp()
@@ -201,7 +201,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Rollback by steps")]
+        [global::Xunit.FactAttribute(DisplayName="Rollback by steps")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Complex Migration Scenarios")]
         [global::Xunit.TraitAttribute("Description", "Rollback by steps")]
         public async global::System.Threading.Tasks.Task RollbackBySteps()
@@ -241,7 +241,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Dry run does not apply changes")]
+        [global::Xunit.FactAttribute(DisplayName="Dry run does not apply changes")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Complex Migration Scenarios")]
         [global::Xunit.TraitAttribute("Description", "Dry run does not apply changes")]
         public async global::System.Threading.Tasks.Task DryRunDoesNotApplyChanges()
@@ -281,7 +281,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Migration hooks are invoked")]
+        [global::Xunit.FactAttribute(DisplayName="Migration hooks are invoked")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Complex Migration Scenarios")]
         [global::Xunit.TraitAttribute("Description", "Migration hooks are invoked")]
         public async global::System.Threading.Tasks.Task MigrationHooksAreInvoked()
@@ -321,7 +321,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Multiple rollbacks in sequence")]
+        [global::Xunit.FactAttribute(DisplayName="Multiple rollbacks in sequence")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Complex Migration Scenarios")]
         [global::Xunit.TraitAttribute("Description", "Multiple rollbacks in sequence")]
         public async global::System.Threading.Tasks.Task MultipleRollbacksInSequence()
@@ -361,7 +361,7 @@ await this.FeatureBackgroundAsync();
             await this.ScenarioCleanupAsync();
         }
         
-        [global::Xunit.SkippableFactAttribute(DisplayName="Cancellation token is respected")]
+        [global::Xunit.FactAttribute(DisplayName="Cancellation token is respected")]
         [global::Xunit.TraitAttribute("FeatureTitle", "Complex Migration Scenarios")]
         [global::Xunit.TraitAttribute("Description", "Cancellation token is respected")]
         public async global::System.Threading.Tasks.Task CancellationTokenIsRespected()
@@ -397,15 +397,15 @@ await this.FeatureBackgroundAsync();
         
         [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Reqnroll", "3.0.0.0")]
         [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-        public class FixtureData : object, global::Xunit.IAsyncLifetime
+        public class FixtureData : object, Xunit.IAsyncLifetime
         {
             
-            async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.InitializeAsync()
+            async System.Threading.Tasks.ValueTask Xunit.IAsyncLifetime.InitializeAsync()
             {
                 await ComplexMigrationScenariosFeature.FeatureSetupAsync();
             }
             
-            async global::System.Threading.Tasks.Task global::Xunit.IAsyncLifetime.DisposeAsync()
+            async System.Threading.Tasks.ValueTask System.IAsyncDisposable.DisposeAsync()
             {
                 await ComplexMigrationScenariosFeature.FeatureTearDownAsync();
             }

@@ -360,3 +360,8 @@ NDependOut/
 
 .dotcover/*
 !.dotcover/.gitkeep
+
+# Code coverage output
+coverage.xml
+coverage-report/
+coverage-intermediate/

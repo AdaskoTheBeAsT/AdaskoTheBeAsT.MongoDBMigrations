@@ -56,12 +56,17 @@ public static class MongoSchemeValidator
                 continue;
             }
 
-            var doc = await collection.Find(FilterDefinition<BsonDocument>.Empty)
-                .FirstAsync(cancellationToken).ConfigureAwait(false);
+            using var firstCursor = await collection.FindAsync(
+                FilterDefinition<BsonDocument>.Empty,
+                new FindOptions<BsonDocument> { Limit = 1 },
+                cancellationToken).ConfigureAwait(false);
+            var doc = await firstCursor.FirstAsync(cancellationToken).ConfigureAwait(false);
 
             var refScheme = doc.Elements.ToDictionary(i => i.Name, i => i.Value.BsonType, StringComparer.Ordinal);
 
-            using var cursor = await collection.Find(FilterDefinition<BsonDocument>.Empty).ToCursorAsync(cancellationToken).ConfigureAwait(false);
+            using var cursor = await collection.FindAsync(
+                FilterDefinition<BsonDocument>.Empty,
+                cancellationToken: cancellationToken).ConfigureAwait(false);
             while (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
             {
                 if (isFailed)

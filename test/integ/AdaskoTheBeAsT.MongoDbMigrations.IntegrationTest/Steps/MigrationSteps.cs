@@ -164,11 +164,11 @@ public class MigrationSteps(ScenarioContext scenarioContext)
     public async Task ThenTheDocumentsShouldStillHaveFieldAsync(string fieldName)
     {
         var db = DbHelper.GetDatabase(_client, DatabaseName);
-        var doc = await db.GetCollection<BsonDocument>("clients")
-            .Find(FilterDefinition<BsonDocument>.Empty)
-            .FirstOrDefaultAsync();
+        using var cursor = await db.GetCollection<BsonDocument>("clients")
+            .FindAsync(FilterDefinition<BsonDocument>.Empty, new FindOptions<BsonDocument> { Limit = 1 });
+        var doc = await cursor.FirstOrDefaultAsync();
 
         doc.Should().NotBeNull();
-        doc!.Contains(fieldName).Should().BeTrue();
+        doc.Contains(fieldName).Should().BeTrue();
     }
 }

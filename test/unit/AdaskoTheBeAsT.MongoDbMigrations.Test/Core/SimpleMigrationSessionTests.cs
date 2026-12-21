@@ -68,6 +68,7 @@ public class SimpleMigrationSessionTests
     {
         var session = new SimpleMigrationSession();
 
+#pragma warning disable S3966 // Intentional double dispose to verify idempotent Dispose behavior
         using (var transaction = session.BeginTransaction())
         {
 #pragma warning disable IDISP016 // Don't use disposed instance
@@ -75,5 +76,6 @@ public class SimpleMigrationSessionTests
 #pragma warning restore IDISP016 // Don't use disposed instance
             transaction.Session.Should().BeNull();
         }
+#pragma warning restore S3966
     }
 }

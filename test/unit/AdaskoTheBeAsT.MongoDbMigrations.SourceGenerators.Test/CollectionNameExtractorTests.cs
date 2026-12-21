@@ -8,6 +8,8 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.SourceGenerators.Test;
 
 public class CollectionNameExtractorTests
 {
+    private const string EmptyStringArray = "Array.Empty<string>()";
+
     [Fact]
     public void Generator_WithGetCollectionCall_ShouldExtractCollectionName()
     {
@@ -395,7 +397,7 @@ public class CollectionNameExtractorTests
         generatedTrees.Should().HaveCount(1);
 
         var generatedCode = generatedTrees[0].ToString();
-        generatedCode.Should().Contain("Array.Empty<string>()");
+        generatedCode.Should().Contain(EmptyStringArray);
     }
 
     [Fact]
@@ -433,7 +435,7 @@ public class CollectionNameExtractorTests
 
         var generatedCode = generatedTrees[0].ToString();
         generatedCode.Should().NotContain("\"notMongo\"");
-        generatedCode.Should().Contain("Array.Empty<string>()");
+        generatedCode.Should().Contain(EmptyStringArray);
     }
 
     [Fact]
@@ -494,7 +496,7 @@ public class CollectionNameExtractorTests
         generatedTrees.Should().HaveCount(1);
 
         var generatedCode = generatedTrees[0].ToString();
-        generatedCode.Should().Contain("Array.Empty<string>()");
+        generatedCode.Should().Contain(EmptyStringArray);
     }
 
     [Fact]
@@ -532,7 +534,7 @@ public class CollectionNameExtractorTests
         generatedTrees.Should().HaveCount(1);
 
         var generatedCode = generatedTrees[0].ToString();
-        generatedCode.Should().Contain("Array.Empty<string>()");
+        generatedCode.Should().Contain(EmptyStringArray);
     }
 
     private static int CountOccurrences(string text, string pattern)

@@ -6,6 +6,8 @@ namespace AdaskoTheBeAsT.MongoDbMigrations.Test.Core;
 
 public class SchemeValidationResultTests
 {
+    private const string UsersCollection = "users";
+
     [Fact]
     public void SchemeValidationResult_InitialState_ShouldBeEmpty()
     {
@@ -20,9 +22,9 @@ public class SchemeValidationResultTests
     {
         var result = new SchemeValidationResult();
 
-        result.Add("users", isFailed: false);
+        result.Add(UsersCollection, isFailed: false);
 
-        result.ValidCollections.Should().Contain("users");
+        result.ValidCollections.Should().Contain(UsersCollection);
         result.FailedCollections.Should().BeEmpty();
     }
 
@@ -42,8 +44,8 @@ public class SchemeValidationResultTests
     {
         var result = new SchemeValidationResult();
 
-        result.Add("users", isFailed: false);
-        result.Add("users", isFailed: false);
+        result.Add(UsersCollection, isFailed: false);
+        result.Add(UsersCollection, isFailed: false);
 
         result.ValidCollections.Should().HaveCount(1);
     }
