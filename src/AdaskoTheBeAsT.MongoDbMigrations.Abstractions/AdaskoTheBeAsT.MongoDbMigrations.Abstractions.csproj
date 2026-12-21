@@ -15,7 +15,6 @@
       Contains IMigration, IAsyncMigration interfaces and related types.
     </Description>
     <PackageTags>mongo mongodb migration schema-migration csharp dotnet abstractions interfaces</PackageTags>
-    <Version>3.0.0</Version>
     <PackageReleaseNotes>https://github.com/AdaskoTheBeAsT/AdaskoTheBeAsT.MongoDbMigrations/blob/master/ReleaseNotes.md</PackageReleaseNotes>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>

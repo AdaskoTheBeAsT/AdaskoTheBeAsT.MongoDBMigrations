@@ -21,7 +21,6 @@
       Generates migration registry at compile time for improved performance.
     </Description>
     <PackageTags>mongo mongodb migration source-generator roslyn analyzers</PackageTags>
-    <Version>3.0.0</Version>
     <PackageReleaseNotes>https://github.com/AdaskoTheBeAsT/AdaskoTheBeAsT.MongoDbMigrations/blob/master/ReleaseNotes.md</PackageReleaseNotes>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
